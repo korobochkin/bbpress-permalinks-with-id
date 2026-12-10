@@ -36,7 +36,7 @@ final class ActivatePluginTest extends AbstractHttpTestCase
 
         $this->assertStringContainsStringIgnoringCase(
             'Plugin activated',
-            $crawler->filterXPath('//html/body//div[contains(@class, "notice")]')->text(),
+            $crawler->filterXPath('//html/body//div[contains(@class, "updated") and contains(@class, "notice")]')->text(),
         );
     }
 
