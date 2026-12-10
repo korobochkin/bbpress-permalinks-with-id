@@ -23,7 +23,7 @@ final class ActivatePluginTest extends AbstractHttpTestCase
 
         $link = $this->browsers->admin
             ->request('GET', '/wp-admin/plugins.php')
-            ->filterXPath('//html/body//tr[@data-slug="bbpress-permalinks-with-id"]')
+            ->filterXPath('//html/body//*[contains(@class, "plugins")]//*[@data-slug="bbpress-permalinks-with-id"]')
             ->selectLink('Activate')
             ->link()
         ;
