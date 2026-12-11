@@ -269,7 +269,7 @@ services:
         uid: '1001'
         gid: '1001'
     extra_hosts:
-      - 'host.docker.internal:host-gateway'
+      - "host.docker.internal:${PHP_XDEBUG_CLIENT_HOST:-127.0.0.1}"
     tmpfs:
       - /tmp
     volumes:
