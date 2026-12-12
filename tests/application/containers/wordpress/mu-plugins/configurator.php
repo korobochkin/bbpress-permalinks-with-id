@@ -57,6 +57,9 @@ function configurator_disable_auto_updates(): void
     wp_clear_scheduled_hook('wp_maybe_auto_update');
 
     remove_all_filters('plugins_api');
+
+    // bbPress
+    remove_action('load-plugins.php', 'bbp_do_activation_redirect');
 }
 add_action('admin_init', 'configurator_disable_auto_updates');
 
