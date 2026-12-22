@@ -75,6 +75,10 @@ php-syntax-check-tests-application-busybox:
 	| \
 	xargs -0 -t -P 4 -n 1 php --syntax-check
 
+set-permissions:
+	# Use the same UID, GID as in the development/docker-compose.yml
+	bash development/shells/set-permissions.sh 1001 1001
+
 .PHONY: \
 	build \
 	up \
@@ -90,4 +94,5 @@ php-syntax-check-tests-application-busybox:
 	php-syntax-check \
 	php-syntax-check-busybox \
 	php-syntax-check-tests-application \
-	php-syntax-check-tests-application-busybox
+	php-syntax-check-tests-application-busybox \
+	set-permissions
