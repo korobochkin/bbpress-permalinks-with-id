@@ -8,6 +8,14 @@ CONTAINER_GID=$2
 SUBUID_START=$(getsubids "${USER}" | awk '{print $3; exit}')
 SUBGID_START=$(getsubids -g "${USER}" | awk '{print $3; exit}')
 
+SUBUID_COUNT=$(getsubids "${USER}" | awk '{print $4; exit}')
+SUBGID_COUNT=$(getsubids -g "${USER}" | awk '{print $4; exit}')
+
+if [ "${SUBUID_COUNT}" -lt "${CONTAINER_UID}" ] || [ "${SUBGID_COUNT}" -lt "${CONTAINER_GID}" ]; then
+  echo "Subordinate ID range too short for container IDs" >&2
+  exit 1
+fi
+
 TARGET_UID=$((SUBUID_START + CONTAINER_UID - 1))
 TARGET_GID=$((SUBGID_START + CONTAINER_GID - 1))
 
