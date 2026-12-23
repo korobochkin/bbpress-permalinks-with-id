@@ -19,8 +19,8 @@ fi
 TARGET_UID=$((SUBUID_START + CONTAINER_UID - 1))
 TARGET_GID=$((SUBGID_START + CONTAINER_GID - 1))
 
-if [ ! -d tests/application/vendor ]; then
-  mkdir -p tests/application/vendor
+if [ ! -d tests/application/vendor/bin ]; then
+  mkdir -p tests/application/vendor/bin
 fi
 
 sudo chmod \
