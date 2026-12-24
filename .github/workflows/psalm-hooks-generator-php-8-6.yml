@@ -1,4 +1,4 @@
-name: Psalm. Hooks Generator. PHP 8.5
+name: Psalm. Hooks Generator. PHP 8.6
 
 on:
   workflow_call:
@@ -45,7 +45,7 @@ jobs:
         if: steps.hooks-cache.outputs.cache-hit != 'true'
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.5
+          php-version: 8.6
           ini-file: production
           extensions: ''
           tools: composer
@@ -61,13 +61,13 @@ jobs:
         with:
           path: |
             ${{ steps.composer-cache.outputs.cache-files-dir }}
-            development/hooks-generator-php-8-5/vendor
-          key: ${{ runner.os }}-hooks-generator-php-8-5-composer-${{ hashFiles('development/hooks-generator-php-8-5/composer.lock') }}
-          restore-keys: ${{ runner.os }}-hooks-generator-php-8-5-composer-
+            development/hooks-generator-php-8-6/vendor
+          key: ${{ runner.os }}-hooks-generator-php-8-6-composer-${{ hashFiles('development/hooks-generator-php-8-6/composer.lock') }}
+          restore-keys: ${{ runner.os }}-hooks-generator-php-8-6-composer-
 
       - name: Composer Install
         if: steps.hooks-cache.outputs.cache-hit != 'true'
-        working-directory: development/hooks-generator-php-8-5
+        working-directory: development/hooks-generator-php-8-6
         run: make vendor --always-make
 
       - name: Dependencies cache
@@ -103,12 +103,12 @@ jobs:
 
       - name: Generate WordPress hooks
         if: steps.hooks-cache.outputs.cache-hit != 'true'
-        working-directory: development/hooks-generator-php-8-5
+        working-directory: development/hooks-generator-php-8-6
         run: make generate_wordpress_hooks
 
       - name: Generate bbPress hooks
         if: steps.hooks-cache.outputs.cache-hit != 'true'
-        working-directory: development/hooks-generator-php-8-5
+        working-directory: development/hooks-generator-php-8-6
         run: make generate_bbpress_hooks
 
       - name: Upload artifact
