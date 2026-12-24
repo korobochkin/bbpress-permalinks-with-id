@@ -62,6 +62,8 @@ abstract class AbstractTopicPagedTest extends AbstractHttpTestCase
 
     /**
      * @param Reply[] $replies
+     *
+     * @return list<\PHPUnit\Framework\Constraint\TraversableContainsEqual>
      */
     protected function buildConstraintsForReplyContents(Topic $topic, int $page, array $replies): array
     {
