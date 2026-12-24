@@ -165,6 +165,7 @@ final class ForumDataProvider
      * @param int<0, max> $forumIteration
      *
      * @throws \Random\RandomException
+     * @throws \RuntimeException
      */
     private function buildForum(int $forumIteration): Forum
     {
@@ -185,6 +186,7 @@ final class ForumDataProvider
      * @param int<0, max> $topicIteration
      *
      * @throws \Random\RandomException
+     * @throws \RuntimeException
      */
     private function buildTopic(int $forumIteration, int $topicIteration): Topic
     {
@@ -208,6 +210,7 @@ final class ForumDataProvider
      * @param int<0, max> $replyIteration
      *
      * @throws \Random\RandomException
+     * @throws \RuntimeException
      */
     private function buildReply(int $forumIteration, int $topicIteration, int $replyIteration): Reply
     {

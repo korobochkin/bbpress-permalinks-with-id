@@ -5,7 +5,7 @@
     resolveFromConfigFile="false"
     xmlns="https://getpsalm.org/schema/config"
     xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
-    phpVersion="8.5"
+    phpVersion="8.6"
     findUnusedBaselineEntry="true"
     findUnusedCode="true"
     checkForThrowsDocblock="true"

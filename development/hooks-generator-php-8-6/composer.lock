@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "011d1c0b38a6d9bdaa4e1bb8836e1883",
+    "content-hash": "231bd31b64cc5e32305a85aaca50cc5a",
     "packages": [],
     "packages-dev": [
         {
@@ -445,16 +445,16 @@
         },
         {
             "name": "wp-hooks/generator",
-            "version": "1.0.2",
+            "version": "1.0.3",
             "source": {
                 "type": "git",
                 "url": "https://github.com/wp-hooks/generator.git",
-                "reference": "616dad61a9c50ba27d047035dcc5e8b4a1515d80"
+                "reference": "aca36682a231df716eef571f40dee7dead7264fb"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/wp-hooks/generator/zipball/616dad61a9c50ba27d047035dcc5e8b4a1515d80",
-                "reference": "616dad61a9c50ba27d047035dcc5e8b4a1515d80",
+                "url": "https://api.github.com/repos/wp-hooks/generator/zipball/aca36682a231df716eef571f40dee7dead7264fb",
+                "reference": "aca36682a231df716eef571f40dee7dead7264fb",
                 "shasum": ""
             },
             "require": {
@@ -488,7 +488,7 @@
             "description": "Generates a JSON representation of the WordPress actions and filters in your code",
             "support": {
                 "issues": "https://github.com/wp-hooks/generator/issues",
-                "source": "https://github.com/wp-hooks/generator/tree/1.0.2"
+                "source": "https://github.com/wp-hooks/generator/tree/1.0.3"
             },
             "funding": [
                 {
@@ -496,7 +496,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-05-22T10:32:18+00:00"
+            "time": "2026-11-19T18:45:01+00:00",
+            "published-time": "2026-11-19T18:45:06+00:00"
         }
     ],
     "aliases": [],
@@ -506,7 +507,7 @@
     "prefer-lowest": false,
     "platform": {},
     "platform-dev": {
-        "php": "^8.5"
+        "php": "^8.6"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

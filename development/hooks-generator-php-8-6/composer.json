@@ -1,11 +1,11 @@
 {
-    "name": "korobochkin/bbpress-permalinks-with-id--hooks-generator-php-8-5",
+    "name": "korobochkin/bbpress-permalinks-with-id--hooks-generator-php-8-6",
     "type": "project",
     "license": "GPL-2.0-or-later",
     "minimum-stability": "dev",
     "require-dev": {
-        "php": "^8.5",
-        "wp-hooks/generator": "^1.0.2"
+        "php": "^8.6",
+        "wp-hooks/generator": "^1.0.3"
     },
     "config": {
         "allow-plugins": {

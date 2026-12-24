@@ -193,9 +193,9 @@ jobs:
       wordpress_version: ${{ matrix.config.wordpress }}
       bbpress_version: ${{ matrix.config.bbpress }}
 
-  psalm-hooks-generator-php-8-5:
-    name: Psalm. Hooks Generator PHP 8.5
-    uses: ./.github/workflows/psalm-hooks-generator-php-8-5.yml
+  psalm-hooks-generator-php-8-6:
+    name: Psalm. Hooks Generator PHP 8.6
+    uses: ./.github/workflows/psalm-hooks-generator-php-8-6.yml
     permissions:
       contents: read
     strategy:
@@ -219,7 +219,7 @@ jobs:
   psalm:
     needs:
       - psalm-hooks-generator
-      - psalm-hooks-generator-php-8-5
+      - psalm-hooks-generator-php-8-6
     name: Psalm
     uses: ./.github/workflows/psalm.yml
     permissions:
@@ -270,7 +270,7 @@ jobs:
       - name: Set up the PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.5
+          php-version: 8.6
           ini-file: development
           extensions: ''
           tools: composer
