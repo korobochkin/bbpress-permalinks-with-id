@@ -23,6 +23,8 @@ abstract class AbstractPost implements PostInterface
 
     /**
      * @var positive-int
+     *
+     * @psalm-suppress UnusedProperty
      */
     private int $authorId;
 
