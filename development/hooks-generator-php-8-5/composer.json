@@ -4,8 +4,8 @@
     "license": "GPL-2.0-or-later",
     "minimum-stability": "dev",
     "require-dev": {
-        "php": "^8.5",
-        "wp-hooks/generator": "^1.0.2"
+        "php": "^8.6",
+        "wp-hooks/generator": "^1.0.3"
     },
     "config": {
         "allow-plugins": {
