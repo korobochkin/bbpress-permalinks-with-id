@@ -181,7 +181,7 @@ abstract class AbstractForumEditTest extends AbstractHttpTestCase
         $input = $crawler->filterXPath('//body//div[contains(@class, "entry-content")]//form[@name="new-post"]//textarea[@name="bbp_forum_content"]');
 
         $this->assertCount(1, $input);
-        $this->assertEquals($forum->getContent(), $input->innerText());
+        $this->assertSame($forum->getContent(), $input->innerText());
     }
 
     /**
@@ -193,6 +193,6 @@ abstract class AbstractForumEditTest extends AbstractHttpTestCase
         $input = $crawler->filterXPath('//body//div[contains(@class, "entry-content")]//form[@name="new-post"]//button[@name="bbp_forum_submit"]');
 
         $this->assertCount(1, $input);
-        $this->assertEquals('Submit', $input->text());
+        $this->assertSame('Submit', $input->text());
     }
 }
