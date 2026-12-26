@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace Korobochkin\BBPressPermalinksWithIdTestsApplication\Tests;
+
 require __DIR__.'/vendor/autoload.php';
 
 use Korobochkin\BBPressPermalinksWithIdTestsApplication\Tests\DataProviders\ForumDataProvider;

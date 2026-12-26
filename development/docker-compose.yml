@@ -23,15 +23,24 @@ services:
     configs:
       - source: php
         target: /usr/local/etc/php/php.ini
-        mode: 0400
         uid: '1001'
         gid: '1001'
+        mode: 0400
+      - source: php_xdebug
+        target: /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
+        uid: '1001'
+        gid: '1001'
+        mode: 0400
+    extra_hosts:
+      - "host.docker.internal:${PHP_XDEBUG_CLIENT_HOST:-127.0.0.1}"
+    tmpfs:
+      - /tmp
     volumes:
       - ./../:/home/php/app
       - ./../tmp/composer:/home/php/.composer
-    tmpfs:
-      - /tmp
 
 configs:
   php:
     file: ./../tests/application/containers/php/php-production.ini
+  php_xdebug:
+    file: ./../tests/application/containers/php/xdebug.ini

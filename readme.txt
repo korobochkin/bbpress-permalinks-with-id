@@ -2,8 +2,8 @@
 Contributors: korobochkin
 Tags: bbpress, permalink, url, rewrite rule
 Requires at least: 4.1
-Tested up to: 7.1
-Stable tag: 1.0.9
+Tested up to: 7.2
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -71,6 +71,10 @@ The plugin undergoes manual testing with the latest WordPress and bbPress versio
 * Shorter, cleaner URLs that are easier to share and remember.
 
 == Changelog ==
+
+= 1.0.10 =
+
+No code changes. Added tests for plain permalinks (e.g., `/?post_type=page&p=123`). Updated test library versions.
 
 = 1.0.9 =
 

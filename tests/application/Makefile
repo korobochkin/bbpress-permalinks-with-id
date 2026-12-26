@@ -10,7 +10,7 @@ else
 endif
 
 build:
-	docker compose build
+	docker compose build --pull
 
 build-php:
 	docker compose build $(DOCKER_BUILD_QUIET) --with-dependencies php
@@ -58,6 +58,14 @@ config:
 		echo "File .env exists. Update manually or delete it and rerun the command."; \
 	else \
 		cp .env.example .env; \
+		echo "File created. Do not forget to fill it with values manually."; \
+	fi
+
+requests/http-client.env.json:
+	@if [ -f requests/http-client.env.json ]; then \
+		echo "File requests/http-client.env.json exists. Update manually or delete it and rerun the command."; \
+	else \
+		cp requests/http-client.example.env.json requests/http-client.env.json; \
 		echo "File created. Do not forget to fill it with values manually."; \
 	fi
 

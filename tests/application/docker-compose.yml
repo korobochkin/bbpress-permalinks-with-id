@@ -26,6 +26,7 @@ x-php: &service-php
     WORDPRESS_ADMIN_LOGIN: "${WORDPRESS_ADMIN_LOGIN}"
     WORDPRESS_ADMIN_PASSWORD: "${WORDPRESS_ADMIN_PASSWORD}"
     GITHUB_ACTIONS: ${GITHUB_ACTIONS:-false}
+    PHP_IDE_CONFIG: serverName=docker-php-development
   depends_on: &service-php-depends-on
     wordpress:
       condition: service_healthy
@@ -37,6 +38,12 @@ x-cli: &service-cli
     dockerfile_inline: |
       ARG CLI_ARG_BASE_IMAGE
       FROM $CLI_ARG_BASE_IMAGE
+      USER root
+      RUN \
+        apk add --no-cache mariadb-connector-c
+      RUN \
+        ln -s /tmp/shells/reset-wordpress.sh /usr/local/bin/reset
+      USER www-data
     args:
       CLI_ARG_BASE_IMAGE: ${CLI_ARG_BASE_IMAGE}
     cache_from:
@@ -59,6 +66,12 @@ x-cli: &service-cli
     WORDPRESS_ADMIN_PASSWORD: "${WORDPRESS_ADMIN_PASSWORD}"
     WORDPRESS_ADMIN_EMAIL: "${WORDPRESS_ADMIN_EMAIL}"
     WORDPRESS_SITE_LOCALE: "${WORDPRESS_SITE_LOCALE}"
+  configs:
+    - source: cli
+      target: /home/www-data/.wp-cli/config.yml
+      mode: 0400
+      uid: '1001'
+      gid: '1001'
   volumes_from:
     - wordpress
   volumes:
@@ -170,7 +183,7 @@ services:
       retries: 3
 
   db:
-    image: mysql:26.7.0
+    image: mysql:26.10
     cap_drop:
       - ALL
     security_opt:
@@ -247,14 +260,16 @@ services:
     configs:
       - source: php
         target: /usr/local/etc/php/php.ini
-        mode: 0400
         uid: '1001'
         gid: '1001'
+        mode: 0400
       - source: php_xdebug
-        target: /usr/local/etc/php/conf.d/xdebug.ini
-        mode: 0400
+        target: /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
         uid: '1001'
         gid: '1001'
+        mode: 0400
+    extra_hosts:
+      - "host.docker.internal:${PHP_XDEBUG_CLIENT_HOST:-127.0.0.1}"
     tmpfs:
       - /tmp
     volumes:
@@ -278,6 +293,8 @@ volumes:
 configs:
   syslog_main:
     file: ./containers/syslog/rsyslog.conf
+  cli:
+    file: ./containers/cli/config.yml
   php:
     file: ./containers/php/php-production.ini
   php_xdebug:

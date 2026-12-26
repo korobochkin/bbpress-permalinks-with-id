@@ -6,7 +6,7 @@ on:
   workflow_call:
 
 concurrency:
-  group: '${{ github.ref }}'
+  group: ${{ github.ref }}
   cancel-in-progress: true
 
 permissions: {}
@@ -92,7 +92,7 @@ jobs:
         run: make down
 
   phpcs:
-    name: 'PHP Coding Standards and Compatibility'
+    name: PHP Coding Standards and Compatibility
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -103,34 +103,71 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up the PHP
-        uses: shivammathur/setup-php@v2
+      - name: Docker Buildx
+        id: buildx
+        uses: docker/setup-buildx-action@v4
         with:
-          php-version: 8.4
-          ini-file: development
-          extensions: filter, libxml, tokenizer, xmlreader, iconv, mbstring
-          tools: composer
+          cleanup: true
 
-      - name: Detect Composer Cache Directory
-        id: composer-cache
-        run: 'echo "cache-files-dir=$(composer config cache-files-dir --global)" >> $GITHUB_OUTPUT'
-
-      - name: Composer Cache
-        uses: actions/cache@v6
+      - name: Docker Bake
+        uses: docker/bake-action@v7
         with:
-          path: |
-            ${{ steps.composer-cache.outputs.cache-files-dir }}
-            development/phpcs/vendor
-          key: ${{ runner.os }}-composer-phpcs-${{ hashFiles('development/phpcs/composer.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-composer-phpcs-
+          builder: ${{ steps.buildx.outputs.name }}
+          files: development/docker-compose-tests.yml
+          targets: phpcs
 
-      - name: Composer Install
-        working-directory: development/phpcs
-        run: make vendor
+      - name: Docker Compose Up --no-start. PHP Syntax Check
+        working-directory: development
+        run: make _up-no-start-phpcs
 
-      - name: Run PHP Coding Standards and Compatibility
-        run: make phpcs
+      - name: Docker Compose Cp vendor
+        working-directory: development
+        run: make _cp-phpcs SRC_PATH=/tmp/vendor DEST_PATH=phpcs
+
+      - name: Docker Compose Up. PHP Syntax Check
+        working-directory: development
+        run: make up-phpcs
+
+      - name: Docker Compose Down
+        if: always()
+        working-directory: development
+        run: make down
+
+  php-stan:
+    name: PHP Stan
+    uses: ./.github/workflows/php-stan.yml
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        config:
+          # Lowest supported versions of WordPress and bbPress
+          - wordpress: 4.1-branch
+            bbpress: 2.5
+
+          - wordpress: 5.9-branch
+            bbpress: 2.5
+
+          - wordpress: 6.0-branch
+            bbpress: 2.6
+
+          - wordpress: 6.8-branch
+            bbpress: 2.6
+
+          - wordpress: 6.9-branch
+            bbpress: 2.6
+
+          - wordpress: 7.0-branch
+            bbpress: 2.6
+
+          - wordpress: 7.1-branch
+            bbpress: 2.6
+
+          - wordpress: 7.2-branch
+            bbpress: 2.6
+    with:
+      wordpress_version: ${{ matrix.config.wordpress }}
+      bbpress_version: ${{ matrix.config.bbpress }}
 
   psalm-hooks-generator:
     name: Psalm. Hooks Generator
@@ -156,9 +193,9 @@ jobs:
       wordpress_version: ${{ matrix.config.wordpress }}
       bbpress_version: ${{ matrix.config.bbpress }}
 
-  psalm-hooks-generator-php-8-5:
-    name: Psalm. Hooks Generator PHP 8.5
-    uses: ./.github/workflows/psalm-hooks-generator-php-8-5.yml
+  psalm-hooks-generator-php-8-6:
+    name: Psalm. Hooks Generator PHP 8.6
+    uses: ./.github/workflows/psalm-hooks-generator-php-8-6.yml
     permissions:
       contents: read
     strategy:
@@ -172,6 +209,9 @@ jobs:
 
           - wordpress: 7.1-branch
             bbpress: 2.6
+
+          - wordpress: 7.2-branch
+            bbpress: 2.6
     with:
       wordpress_version: ${{ matrix.config.wordpress }}
       bbpress_version: ${{ matrix.config.bbpress }}
@@ -179,7 +219,7 @@ jobs:
   psalm:
     needs:
       - psalm-hooks-generator
-      - psalm-hooks-generator-php-8-5
+      - psalm-hooks-generator-php-8-6
     name: Psalm
     uses: ./.github/workflows/psalm.yml
     permissions:
@@ -208,6 +248,9 @@ jobs:
 
           - wordpress: 7.1-branch
             bbpress: 2.6
+
+          - wordpress: 7.2-branch
+            bbpress: 2.6
     with:
       wordpress_version: ${{ matrix.config.wordpress }}
       bbpress_version: ${{ matrix.config.bbpress }}
@@ -227,7 +270,7 @@ jobs:
       - name: Set up the PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: 8.5
+          php-version: 8.6
           ini-file: development
           extensions: ''
           tools: composer
@@ -272,7 +315,7 @@ jobs:
         run: make psalm-tests-application
 
   phpmd:
-    name: 'PHP Mess Detector'
+    name: PHP Mess Detector
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -327,53 +370,61 @@ jobs:
     strategy:
       matrix:
         config:
-          - wordpress_arg_base_image: 'wordpress:latest'
+          - wordpress_arg_base_image: 'wordpress:beta-apache'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
+            wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
+          - wordpress_arg_base_image: 'wordpress:7.2'
+            cli_arg_base_image: 'wordpress:cli'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
+            wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
+          - wordpress_arg_base_image: 'wordpress:7.1'
+            cli_arg_base_image: 'wordpress:cli'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:7.0'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.9'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.8'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.7'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.6'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.5'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.4'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.3'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.2'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.1'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:6.0'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
           - wordpress_arg_base_image: 'wordpress:5.9'
             cli_arg_base_image: 'wordpress:cli'
@@ -407,7 +458,7 @@ jobs:
         config:
           - wordpress_arg_base_image: 'wordpress:latest'
             cli_arg_base_image: 'wordpress:cli'
-            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.17.zip'
+            wordpress_arg_plugin_bbpress_zip_url: 'https://downloads.wordpress.org/plugin/bbpress.2.6.25.zip'
             wordpress_arg_theme_zip_url: 'https://downloads.wordpress.org/theme/twentytwelve.4.9.zip'
     secrets:
       MYSQL_DATABASE: ${{ secrets.APPLICATION_TESTS_MYSQL_DATABASE }}

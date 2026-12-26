@@ -1,12 +1,13 @@
-FROM php:8.5.10-cli-alpine AS php-base
+FROM php:8.6.1-cli-alpine AS php-base
 
 SHELL ["/bin/sh", "-euo", "pipefail", "-c"]
 
+# oniguruma-dev - required by "docker-php-ext-install mbstring"
 RUN \
     --mount=type=cache,target=/var/cache/apk,sharing=locked \
     apk update --progress=no \
     && apk upgrade --progress=no \
-    && apk add --progress=no make
+    && apk add --progress=no make oniguruma-dev
 
 ARG UID
 ARG GID
@@ -14,6 +15,9 @@ ARG GID
 RUN \
    addgroup -g $GID php \
    && adduser -u $UID -G php -D -s /bin/sh php
+
+RUN \
+   docker-php-ext-install mbstring
 
 USER $UID:$GID
 
@@ -27,7 +31,7 @@ RUN \
     --mount=type=cache,target=/var/cache/apk,sharing=locked \
     apk add --progress=no unzip
 
-COPY --from=composer/composer:2.10-bin --chmod=0555 /composer /usr/bin/composer
+COPY --from=composer/composer:2.11-bin --chmod=0555 /composer /usr/bin/composer
 
 FROM php-base-with-composer AS dependencies
 
@@ -51,7 +55,8 @@ FROM php-base-with-composer AS develop
 
 RUN \
     --mount=type=cache,target=/var/cache/apk,sharing=locked \
-    apk add --progress=no autoconf build-base linux-headers \
-    && pecl install xdebug
+    --mount=type=bind,from=ghcr.io/php/pie:bin,source=/pie,target=/usr/local/bin/pie \
+    apk add --progress=no autoconf build-base linux-headers strace \
+    && pie install --no-cache xdebug/xdebug:^3.6@dev
 
 USER $UID:$GID

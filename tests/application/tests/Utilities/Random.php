@@ -43,6 +43,7 @@ final class Random
      * @return non-empty-string
      *
      * @throws \Random\RandomException
+     * @throws \RuntimeException
      */
     public static function sentence(int $maxWords = 12, int $minWords = 1): string
     {

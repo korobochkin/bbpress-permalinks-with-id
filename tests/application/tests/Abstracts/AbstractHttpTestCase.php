@@ -122,7 +122,7 @@ abstract class AbstractHttpTestCase extends TestCase
 
     protected function assertPageTitleEquals(string $expected, Crawler $crawler): void
     {
-        $this->assertEquals(
+        $this->assertSame(
             $expected,
             $crawler->filterXPath('//html/body/div[@id="page"]//article/header/h1')->innerText(),
         );

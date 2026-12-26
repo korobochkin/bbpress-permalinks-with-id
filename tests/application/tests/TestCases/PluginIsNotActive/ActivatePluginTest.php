@@ -23,7 +23,7 @@ final class ActivatePluginTest extends AbstractHttpTestCase
 
         $link = $this->browsers->admin
             ->request('GET', '/wp-admin/plugins.php')
-            ->filterXPath('//html/body//tr[@data-slug="bbpress-permalinks-with-id"]')
+            ->filterXPath('//html/body//*[contains(@class, "plugins")]//*[@data-slug="bbpress-permalinks-with-id"]')
             ->selectLink('Activate')
             ->link()
         ;
@@ -36,7 +36,7 @@ final class ActivatePluginTest extends AbstractHttpTestCase
 
         $this->assertStringContainsStringIgnoringCase(
             'Plugin activated',
-            $crawler->filterXPath('//html/body//div[contains(@class, "notice")]')->text(),
+            $crawler->filterXPath('//html/body//div[contains(@class, "updated") and contains(@class, "notice")]')->text(),
         );
     }
 
