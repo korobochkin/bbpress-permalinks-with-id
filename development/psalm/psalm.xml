@@ -33,7 +33,7 @@
         </ignoreFiles>
     </projectFiles>
     <plugins>
-        <pluginClass class="PsalmWordPress\Plugin">
+        <pluginClass class="Psalm\WordPressPlugin\Plugin">
             <useDefaultStubs value="false" />
             <useDefaultHooks value="false" />
             <hooks>
